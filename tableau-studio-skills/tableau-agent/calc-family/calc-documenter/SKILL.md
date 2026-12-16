@@ -79,7 +79,7 @@ Every calc gets the five required dimensions (formula, fields referenced, refere
 
 ## Hard Constraints
 
-**HC#1 Read-only always.** Never invoke `author-calc`, `bind-template`, `build-and-apply-worksheet`, or any mutating tool. Documentation is emitted; nothing is written back to the workbook.
+**HC#1 Read-only always.** Never invoke `author-calc`, `bind-template`, `apply-worksheet`, or any mutating tool. Documentation is emitted; nothing is written back to the workbook.
 
 **HC#2 One workbook per run.** Multi-workbook doc runs refused. Users invoke separately.
 

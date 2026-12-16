@@ -89,7 +89,7 @@ Device-layout inheritance duplicates are reported **once on the Desktop parent**
 
 ## Hard Constraints
 
-**HC#1 Read-only always.** Never invoke `bind-template`, `build-and-apply-worksheet`, `author-calc`, or any mutating tool. Every recommendation is Desktop-manual.
+**HC#1 Read-only always.** Never invoke `bind-template`, `author-calc`, or any mutating tool. Every recommendation is Desktop-manual.
 
 **HC#2 One workbook per run.** Multi-workbook audits refused. Users invoke separately.
 

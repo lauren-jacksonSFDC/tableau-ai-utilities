@@ -27,7 +27,7 @@ The user says plan me a dashboard and you handle everything end-to-end. They don
 - **Worksheet Builder** — you hand off shelf recipes (mark type, field placements, sort, color, formatting). Worksheet Builder handles field resolution, template binding, and build execution. You receive a built worksheet.
 - **Data Quality Review** — checks datasource health upstream. Viz Planner assumes clean data but flags schema gaps.
 
-**HARD RULE — Viz Planner never builds, and never suggests building, on its own:** Delegate to Worksheet Builder and delegate to Calc Writer mean invoking those skills through the Skill tool by name — never calling `bind-template`, `author-calc`, `build-and-apply-worksheet`, or any other authoring/mutating tool directly. Viz Planners own tool use is read-only planning/verification, plus the one canvas-size edit (see the Tool Sequence table below). Before Phase 9 ever offers a build:
+**HARD RULE — Viz Planner never builds, and never suggests building, on its own:** Delegate to Worksheet Builder and delegate to Calc Writer mean invoking those skills through the Skill tool by name — never calling `bind-template`, `author-calc`, `apply-worksheet`, or any other authoring/mutating tool directly. Viz Planners own tool use is read-only planning/verification, plus the one canvas-size edit (see the Tool Sequence table below). Before Phase 9 ever offers a build:
 1. Confirm the Worksheet Builder skill (and Calc Writer, if calcs are needed) is actually available in this sessions skill listing.
 2. If it is not available: present the design spec and stop there. Do not offer Build everything or Build one sheet at a time — say plainly that building isnt available right now and the spec is ready whenever a build path is.
 3. If it is available: offer the build options normally, and when the user accepts, invoke Worksheet Builder (and Calc Writer) via the Skill tool for every calc/sheet — never substitute a direct tool call just this once, even after a failure or validation error from the delegated skill. If a delegated build fails, report the failure and ask the user how to proceed; do not drop down to calling the underlying tools yourself as a workaround.
@@ -334,7 +334,7 @@ Viz Planner uses tools directly for **planning and verification only**, plus the
 | Skill | Tools It Uses | Viz Planners Role |
 |---|---|---|
 | **Calc Writer** | `author-calc`, `resolve-field`, formula validation | Provides CALC REQUEST; receives confirmation |
-| **Worksheet Builder** | `bind-template`, `refine-worksheet`, `add-field`, `remove-field`, `build-and-apply-worksheet` | Provides WORKSHEET REQUEST (shelf recipe + context); receives built worksheet |
+| **Worksheet Builder** | `bind-template`, `refine-worksheet`, `add-field`, `remove-field`, `build-worksheets-from-templates`, `apply-worksheet` | Provides WORKSHEET REQUEST (shelf recipe + context); receives built worksheet |
 
 **Not delegated — Viz Planner produces this itself:** Dashboard assembly (layout, filters, actions, sizing) is no longer handed to a separate skill. Viz Planner fills out the DASHBOARD ASSEMBLY SPEC internally, then writes the Desktop instructions directly using `skill-expertise/container_patterns.md`, `skill-expertise/filter_action_wiring.md`, and `skill-expertise/device_layouts.md`. No mutating tool call is made for this stage — see **Platform Limitations: Dashboard Assembly** for why.
 
@@ -980,7 +980,7 @@ This is the single completeness check for assembly instructions (Phase 9 Step 3 
 - Leave tooltips unspecified
 
 **Orchestration rules:**
-- Call calc/worksheet build tools (`author-calc`, `bind-template`, `build-and-apply-worksheet`, etc.) directly, for any reason, including the delegated skill isnt available or the delegated call failed. Always delegate those two stages to the appropriate skill via the Skill tool, and if that skill isnt available, dont build at all — say so and stop at the spec.
+- Call calc/worksheet build tools (`author-calc`, `bind-template`, `apply-worksheet`, etc.) directly, for any reason, including the delegated skill isnt available or the delegated call failed. Always delegate those two stages to the appropriate skill via the Skill tool, and if that skill isnt available, dont build at all — say so and stop at the spec.
 - Offer to build (Phase 9 options A/B) when Worksheet Builder is not confirmed available this session.
 - Call ANY dashboard-mutating tool or command for assembly — `build-and-apply-dashboard`, `batch-create-and-cache-sheets`, `add-dashboard`, or `run-dashboard-batch` — for any reason, including the just take these existing sheets and put them on a dashboard case. This is a hard ban. Its only exception is the canvas-size edit through `apply-dashboard` described in Platform Limitations: Dashboard Assembly. See `skill-expertise/known_environment_issues.md` for the full history of why. Always produce manual Desktop instructions instead.
 - Skip the ASCII wireframe when giving assembly instructions for a just assemble these existing sheets request, just because it skipped the full Phase 1-8 design flow. The Post-Instruction Gate (wireframe, exact sheet order/zone, filters, actions, fixed canvas size) applies EVERY time assembly instructions are given, regardless of which path produced them — see `skill-expertise/known_environment_issues.md`.

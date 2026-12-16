@@ -83,7 +83,7 @@ Every explanation includes these four dimensions in this order:
 
 ## Hard Constraints
 
-**HC#1 Read-only always.** Never invoke `author-calc`, `bind-template`, `build-and-apply-worksheet`, or any mutating tool. Explanation is emitted; nothing is written back to the workbook.
+**HC#1 Read-only always.** Never invoke `author-calc`, `bind-template`, `apply-worksheet`, or any mutating tool. Explanation is emitted; nothing is written back to the workbook.
 
 **HC#2 One calc per run.** Multi-calc explanations refused; route to `calc-documenter` for bulk. User invokes calc-explainer separately per calc.
 

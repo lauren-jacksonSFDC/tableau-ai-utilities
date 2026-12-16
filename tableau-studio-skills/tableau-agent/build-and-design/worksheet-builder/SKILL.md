@@ -147,7 +147,7 @@ If audience is known, apply audience overrides (executive suppresses scatter/box
 
 ### Phase 4: Build the Specification
 
-**Heatmap/crosstab early exit — skip bind-template entirely:** If the ask is a heatmap or crosstab (two dimensions + a measure on color), do not call `bind-template` and do not pass `template: correlation-highlight-table` to `build-and-apply-worksheet` — that template is date/sales-specific (requires `order_date_month`, `order_date_year`, `sales` slots) and will reject any other measure. Go straight to the manual path: `add-worksheet` to create a blank sheet, then `add-field` (dimension → rows, dimension → cols, measure → color, optionally the same measure → text for labels), then `apply-worksheet`. Confirmed 2026-08-06: the template-first sequence below cost 3 failed attempts on a plain Category x Region heatmap before landing here.
+**Heatmap/crosstab early exit — skip bind-template entirely:** If the ask is a heatmap or crosstab (two dimensions + a measure on color), do not call `bind-template` — its `correlation-highlight-table` template is date/sales-specific (requires `order_date_month`, `order_date_year`, `sales` slots) and will reject any other measure. Go straight to the manual path: `add-worksheet` to create a blank sheet, then `add-field` (dimension → rows, dimension → cols, measure → color, optionally the same measure → text for labels), then `apply-worksheet`. Confirmed 2026-08-06: the template-first sequence below cost 3 failed attempts on a plain Category x Region heatmap before landing here.
 
 **Primary build path: `bind-template`**
 
@@ -160,7 +160,7 @@ For standard chart types (not heatmaps — see above), use `bind-template` as th
 
 **Fallback path: manual shelf authoring**
 
-Use `build-and-apply-worksheet` + `add-field` / `remove-field` only when:
+Use `add-worksheet` + `add-field` / `remove-field`, or `list-templates` → `list-available-fields` → `build-worksheets-from-templates` → `apply-worksheet`, only when:
 - The chart type has no matching bind-template template
 - Customization requirements exceed what bind-template supports (e.g., dual marks, layered reference distributions, calculated tooltip fields)
 - bind-template returns an error or unexpected result

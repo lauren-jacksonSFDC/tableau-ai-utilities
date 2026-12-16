@@ -65,7 +65,7 @@ Phases below point here instead of repeating dated notes.
 - Mark selection simulation — no tool exists for this
 
 **get-summary-data**
-- `worksheet` (string, optional if only one sheet) — target sheet name/id
+- `worksheetId` (string, required) — target worksheet id from `get-sheets`, not the sheet name
 - `columns` (array of strings, optional) — field names to include; omit for all shelved fields
 - `maxRows` (integer, default 200, max 1000, optional)
 - Returns: untyped tabular data matching the worksheets current shelf/encoding state. Row shape is not formally specified by the platform — parse dynamically based on what comes back.
