@@ -444,7 +444,7 @@ For standard chart types (not heatmaps — see above), use `bind-template` as th
 2. Review the proposed worksheet structure
 3. Apply the template (apply step)
 4. Use `refine-worksheet` for any customization beyond what the template provides (sorting, reference lines, color overrides)
-5. **Mandatory readback if the datasource has versioned/cleanup calcs (v1/v2/v3 caption pattern, common on dirty datasources):** call `get-xml` (`kind: worksheet`) and confirm every shelfs `column_ref` matches the exact field you intended, not just a caption substring match. Confirmed 2026-08-06: an ask that explicitly named Revenue Clean v2 still got bound to the plain Revenue Clean (v1, unguarded) calc — this is a recurring risk, not a one-off, so treat it as required whenever such versioned fields exist in the datasource, checked once via `list-available-fields` up front rather than discovered mid-build. See `skill-expertise/build_patterns.md` and the bind-template fuzzy-match note in Error Handling below.
+5. **Mandatory readback if the datasource has versioned/cleanup calcs (v1/v2/v3 caption pattern, common on dirty datasources):** call `get-xml` (`kind: worksheet`) and confirm every shelfs `columnRef` matches the exact field you intended, not just a caption substring match. Confirmed 2026-08-06: an ask that explicitly named Revenue Clean v2 still got bound to the plain Revenue Clean (v1, unguarded) calc — this is a recurring risk, not a one-off, so treat it as required whenever such versioned fields exist in the datasource, checked once via `list-available-fields` up front rather than discovered mid-build. See `skill-expertise/build_patterns.md` and the bind-template fuzzy-match note in Error Handling below.
 
 **Fallback path: manual shelf authoring**
 

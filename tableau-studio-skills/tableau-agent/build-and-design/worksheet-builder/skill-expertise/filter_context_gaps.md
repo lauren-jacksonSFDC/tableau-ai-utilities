@@ -50,7 +50,7 @@ The likely cause is that the filter isn't in context. Offer to promote it with t
 
 **What this means:**
 - **Cannot verify a set was created correctly, has the expected membership, or is usable on a shelf** — not through any read tool available here.
-- **Cannot place a set on Color/Filter/Detail via `add-field`** either, for the same resolution reason — the set has no `column_ref` that any tool can produce.
+- **Cannot place a set on Color/Filter/Detail via `add-field`** either, for the same resolution reason — the set has no `columnRef` that any tool can produce.
 - **Never claim a set exists, has specific membership, or is usable** based on `author-set`'s success response alone — that response only confirms the internal call didn't error, not that the object is inspectable or correct.
 
 ### Default behavior: give instructions, don't call `author-set`, for any set that needs to actually work
