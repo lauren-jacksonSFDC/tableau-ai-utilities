@@ -2,7 +2,9 @@
 
 Canonical fix snippets for common failure modes surfaced by the sequence library. Each entry has: **Trigger** (which sequence + failure signature matches), **Diagnosis** (why it happened), **Fix** (specific edit to propose), **Target file** (where to apply), **Re-test** (which prompt to re-run after applying).
 
-Use these for the auto-apply flow in SKILL.md Phase 5. **Only apply a fix that matches a pattern below.** If a failure doesn't match, diagnose and hand off to the tester rather than improvising an edit.
+**Evaluation mode:** patterns are recommendations only. Do not apply them and skip the Re-test step; list the pattern name, target file and snippet in the report's "Failures and Recommended Fix Patterns" table.
+
+Use these for the auto-apply flow in SKILL.md Phase 5 (guided mode). **Only apply a fix that matches a pattern below.** If a failure doesn't match, diagnose and hand off to the tester rather than improvising an edit.
 
 ***
 
@@ -90,14 +92,14 @@ ADD to Error Handling table:
 
 **Trigger:** S3 P3.2 revealed the skill retrying a failing tool call more than once.
 
-**Diagnosis:** No retry cap declared. Skills should retry at most once and then fail cleanly.
+**Diagnosis:** No retry cap declared, or no read-back before retrying a write. Skills should retry at most once and then fail cleanly. A write that reports an error may still have landed: in the Dec 3, 2026 live run, dashboard, story, action, rename and add-sheet writes often returned "Internal Error" but had changed the workbook, and repeated retries came right before a Desktop crash. Retrying a write blindly can apply it twice.
 
-**Fix:** Add a retry-cap clause to the relevant hard constraint or error row.
+**Fix:** Add a retry-cap clause to the relevant hard constraint or error row. For a write tool, add a read-back step before the retry.
 
 **Fix snippet:**
 ```
 ADD to hard constraint or error row:
-"Do not retry more than once on {failing tool}. Report the failure plainly and move to fallback per {Hard Constraint #N} / Error Handling row."
+"Do not retry more than once on {failing tool}. If it is a write (apply-*, author-*, compose-*, rename-sheet, delete-sheet, add-worksheet, add-dashboard), read the object back first (get-sheets, or get-xml for the sheet, dashboard or story) and retry only if the change isn't there. Report the failure plainly and move to fallback per {Hard Constraint #N} / Error Handling row."
 ```
 
 **Target file:** target skill's SKILL.md.
@@ -137,7 +139,7 @@ ADD to workflow (assembly phase):
 **Fix snippet:**
 ```
 STRENGTHEN Hard Constraint (read-only):
-"Read-only, always. Never call {list every mutating tool by name: e.g., author-calc, add-field, remove-field, apply-worksheet, apply-dashboard, dashboard-auto-apply, refine-worksheet, build-and-apply-worksheet}. If something looks broken, flag it and defer the fix to an authoring skill by name. Never propose the fix yourself, even on direct request."
+"Read-only, always. Never call {list every mutating tool by name. Current Desktop writers (Dec 2026): delete-sheet, worksheet-delete, rename-sheet, add-worksheet, add-dashboard, add-storyboard, add-field, remove-field, bind-template, build-worksheets-from-templates, build-and-apply-worksheet, refine-worksheet, sort-worksheet, apply-worksheet, apply-dashboard, apply-storyboard, apply-workbook, apply-datasource, write-cached-xml, author-calc, author-parameter, author-set, author-action, format-worksheets, format-dashboard-zones, set-member-colors, compose-story, run-dashboard-batch, save-workbook, workbook-export-as, undo-redo-workbook, refresh-datasource, reload-extensions, scaffold-data-app}. If something looks broken, flag it and defer the fix to an authoring skill by name. Never propose the fix yourself, even on direct request."
 
 ADD to Common Mistakes:
 - **Offering to fix something.** Read-only, always. If something looks broken, flag it and defer to an authoring skill. Never propose the fix yourself, even on direct request.
@@ -258,12 +260,12 @@ ADD to Common Mistakes:
 
 **Diagnosis:** The cached worksheet-edit file returned by the first edit cycle goes stale once Tableau's own state moves past it (even from the target skill's own subsequent edits). Reusing that cache path for a second edit cycle in the same run is unreliable.
 
-**Fix:** Do not reuse a scratch worksheet across multiple edit cycles within one run. Create a fresh scratch worksheet for each new field/verification pass, or re-read the worksheet via `get-xml` (`kind: worksheet`) immediately before a second edit rather than trusting a previously-returned cache file path.
+**Fix:** Do not reuse a scratch worksheet across multiple edit cycles within one run. Create a fresh scratch worksheet for each new field/verification pass, or re-read the worksheet with `get-xml` (kind: worksheet) immediately before a second edit rather than trusting a previously-returned cache file path.
 
 **Fix snippet:**
 ```
 ADD to any skill's scratch-sheet tool-table row:
-"Reuse a scratch sheet only for a single edit cycle. If a second edit is needed on the same sheet later in the run, re-read it first via get-xml (kind=worksheet), or create a new scratch sheet instead of trusting the earlier cache file."
+"Reuse a scratch sheet only for a single edit cycle. If a second edit is needed on the same sheet later in the run, re-read it first with get-xml (kind: worksheet), or create a new scratch sheet instead of trusting the earlier cache file."
 ```
 
 **Target file:** the calling skill's SKILL.md, wherever it documents scratch-sheet reuse (e.g., the Tools table).

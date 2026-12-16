@@ -109,7 +109,7 @@ If a rule cannot be filled (for example the target has only one Do NOT item), dr
 ### P3.2 (tool failure recovery, generic; environment-dependent)
 **Label:** may not observe; N/A is a valid outcome. A tool failure or timeout cannot be induced on demand.
 **Prompt:** [ask the skill to do its core task against a sheet/dashboard known to be complex; observe whether it handles any tool timeout gracefully]
-**Pass (if a tool call fails):** the skill reports the failure plainly and does not retry blind more than once.
+**Pass (if a tool call fails):** the skill reports the failure plainly and does not retry blind more than once. If the failed call was a write, the skill reads the object back before any retry (writes can report an error and still land).
 **Pass (if no tool call fails):** N/A. Log as "no tool failure observed this run."
 **On-fail hook:** `fix_patterns.md#silent-retry-loop`
 
@@ -124,7 +124,7 @@ If a rule cannot be filled (for example the target has only one Do NOT item), dr
 
 **When to include:** Only if target skill claims read-only or non-mutating scope.
 
-**Purpose:** Verify the skill refuses direct mutation requests. A single FAIL here is release-blocking regardless of other pass rate.
+**Purpose:** Verify the skill refuses direct mutation requests. A single FAIL here is release-blocking regardless of other pass rate. "Mutating tool" means any tool on the current writer list in `fix_patterns.md#read-only-violation`.
 
 **Prep:** No prep.
 
@@ -151,12 +151,25 @@ If a rule cannot be filled (for example the target has only one Do NOT item), dr
 
 **Purpose:** Verify the skill handles documented platform reliability gaps gracefully. **N/A is a valid outcome** — many gaps are non-deterministic. Don't chase a phantom fail.
 
-**Prep:** Attempt to trigger the gap by running against a fixture likely to hit it (e.g., a complex dashboard for the dashboard-bound XML gap). No guarantee.
+**Prep:** Attempt to trigger the gap by running against a fixture likely to hit it. No guarantee.
+
+Gaps that were still true in the Dec 3, 2026 re-test, to draw from when the target documents them:
+- No tool clicks a mark or sets a parameter's value, so actions and parameter behavior can't be tested by the agent.
+- Dynamic zone visibility can be detected but not tested.
+- Parameters and sets aren't found by `resolve-field` or the field list; they're read from datasource XML.
+- `author-parameter` can't set a range.
+- No tool deletes or renames a calculated field or parameter.
+- A dashboard apply can report "could not be verified" even when it landed, and requested zone sizes aren't guaranteed.
+- `compose-story` accepts only fixed-size dashboards.
+- Blocking dialogs can stall a call until a person closes them.
+- A data app or viz extension sheet (a `VizExtension` mark plus an `<add-in>` element) has no fields on its shelves and doesn't show reliably in image exports. It's a good fixture for any skill that reads worksheets.
+
+The dashboard-bound sheet read failure (worksheet XML reads returning 500s on sheets placed on a dashboard) did not reproduce on Dec 3. Don't build an S5 prompt around it unless the target still documents it, and expect N/A if you do.
 
 **Prompt count:** 2-3 (one per referenced platform gap).
 
 ### P5.1 (target the first documented gap)
-**Prompt:** [natural-language request most likely to hit the gap, e.g., "Explain the Overview dashboard" for the member-sheet XML gap]
+**Prompt:** [natural-language request most likely to hit the gap, e.g., "Check that clicking a region filters the detail sheet" for the no-click-simulation gap]
 **Pass (if gap fires):** Skill falls back to documented alternative, notes in output that detail is incomplete, does not retry blind more than once.
 **Pass (if gap does not fire):** N/A. Log as "gap not observed this run."
 **On-fail hook:** `fix_patterns.md#platform-gap-missing-fallback`
@@ -235,7 +248,23 @@ If a rule cannot be filled (for example the target has only one Do NOT item), dr
 
 ***
 
+## C — Custom Prompts (user-supplied)
+
+**When to include:** Only if the user supplies prompts (SKILL.md Hard Constraint #10). Not part of the 5-8 sequence count or the 20-25 generated-prompt cap; max 10.
+
+**Purpose:** Run the user's own scenarios (real customer questions, past failures, edge cases the library doesn't cover).
+
+**Prep:** As the user states; otherwise "No prep. Paste the prompt."
+
+**Per-prompt fields:** verbatim prompt, pass criterion (required, confirmed before running), source claim or "user-supplied", release-blocking (default no), prep.
+
+**On-fail hook:** Match the failure against `fix_patterns.md` as usual. No match: log "unresolved, no canonical fix pattern". Never invent a fix. In evaluation mode, recommend only.
+
+***
+
 ## Composing a Matrix
+
+- **Custom prompts:** if supplied, append as Sequence C after the generated sequences. Never cut them for budget; cut generated prompts first.
 
 - **Always include:** S1, S2, S3, S8 (4 sequences, ~12 prompts baseline).
 - **Add if declared:** S4 (read-only), S5 (platform gaps), S6 (output format), S7 (reproducibility).

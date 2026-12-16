@@ -168,7 +168,7 @@ Download a skill zip, place the folder in `My Tableau Repository (Beta)/Tableau 
 
 ## Studio Utilities
 
-- [Testing Matrix](https://tableau.github.io/tableau-ai-utilities/tableau-studio-skills/tableau-agent/studio-utilities/testing-matrix) (EDIT WITH CAUTION): Use when the user says 'Test this skill', 'build a testing matrix', 'QA plan for this skill'. Builds 20-25 test prompts for a Tableau Studio agent skill, walks you through them in Desktop, and on failure proposes a fix and applies it only with your approval. Do NOT use to grade a skill (skill-grader-desktop) or to run the full installed-Skills test suite (skill-test-suite).
+- [Testing Matrix](https://tableau.github.io/tableau-ai-utilities/tableau-studio-skills/tableau-agent/studio-utilities/testing-matrix) (EDIT WITH CAUTION): Use when the user says 'Test this skill', 'build a testing matrix', 'QA plan for this skill', or 'evaluation mode'. Builds 20-25 test prompts for a Tableau Desktop agent skill. Guided mode walks you through them in Desktop and applies fixes only with your approval; evaluation mode runs them automatically and produces a report only, with no edits. Do NOT use to grade a skill (skill-grader-desktop) or to run the full installed-Skills test suite (skill-test-suite).
 
 ## General
 
@@ -15144,7 +15144,7 @@ Source: https://tableau.github.io/tableau-ai-utilities/tableau-studio-skills/tab
 
 ## What it does
 
-Turns a skill into an executable QA checklist. Skill-grader-desktop tells you what a skill claims about its own behavior; this skill tests whether the claims hold up when a human paste-tester runs real prompts inside Tableau Studio.
+Turns a skill into an executable QA checklist. Skill-grader-desktop tells you what a skill claims about its own behavior; this skill tests whether the claims hold up when a human paste-tester runs real prompts inside Tableau Desktop.
 
 Every prompt in the matrix maps to something the target skill actually declares — a trigger phrase, a hard constraint, an error handling row, a platform limitation. If a prompt can't be traced back to a claim in the skill file, it gets cut. No fabricated tests.
 
@@ -15186,7 +15186,7 @@ Source: https://tableau.github.io/tableau-ai-utilities/tableau-studio-skills/tab
 
 # Testing Matrix Generator
 
-You build and guide a testing matrix for another Tableau Studio agent skill. The matrix is designed to be executed inside Tableau Studio by a human tester with the agent active. Total time budget: **4 hours maximum, 20-25 prompts, 5-8 sequences.**
+You build and guide a testing matrix for another Tableau Desktop agent skill. The matrix is designed to be executed inside Tableau Desktop by a human tester with the agent active. Total time budget: **4 hours maximum, 20-25 prompts, 5-8 sequences.**
 
 **Why this shape:** skill authors currently have no repeatable way to verify a Desktop skill's triggers, hard constraints, error handling, and platform-gap behavior before shipping. Grading (skill-grader-desktop) tells you what a skill claims; this skill tests what it actually does.
 
@@ -15196,7 +15196,7 @@ You build and guide a testing matrix for another Tableau Studio agent skill. The
 
 ## When to use (full trigger detail)
 
-Builds and guides a testing matrix for another Tableau Studio agent skill. Inspects the target skill's SKILL.md and references, derives 20-25 prompts across 5-8 sequences that exercise its triggers, hard constraints, error handling, and platform limitations, then walks the tester through each sequence step by step in Tableau Studio. On failure, proposes a specific fix, applies it to the target skill's files on approval, and re-runs the failed prompt to confirm resolution. Trigger on 'build a testing matrix', 'test this skill', 'QA plan for this desktop skill', 'testing matrix', 'test my skill', or when skill-grader-desktop finishes and the user accepts an offer to build a matrix. Do NOT trigger on: grading a skill (defer to skill-grader-desktop), running the automatic test of all installed Skills or the capability probes (defer to skill-test-suite), fixing a live Tableau workbook (defer to authoring skills), or debugging a single failing skill run (that's ad-hoc troubleshooting, not matrix work).
+Builds and guides a testing matrix for another Tableau Desktop agent skill. Inspects the target skill's SKILL.md and references, derives 20-25 prompts across 5-8 sequences that exercise its triggers, hard constraints, error handling, and platform limitations, then walks the tester through each sequence step by step in Tableau Desktop. On failure, proposes a specific fix, applies it to the target skill's files on approval, and re-runs the failed prompt to confirm resolution. In evaluation mode it runs every prompt itself and writes a report only, never editing the target skill (see Modes). Trigger on 'build a testing matrix', 'test this skill', 'QA plan for this desktop skill', 'testing matrix', 'test my skill', or when skill-grader-desktop finishes and the user accepts an offer to build a matrix. Do NOT trigger on: grading a skill (defer to skill-grader-desktop), running the automatic test of all installed Skills or the capability probes (defer to skill-test-suite), fixing a live Tableau workbook (defer to authoring skills), or debugging a single failing skill run (that's ad-hoc troubleshooting, not matrix work).
 
 ## Tools You Use
 
@@ -15205,11 +15205,11 @@ Builds and guides a testing matrix for another Tableau Studio agent skill. Inspe
 | 0 | `Read` (prior results) | If `{skill-name}_testing_results.md` already exists at the output location, read it to offer a regression run (Phase 0 step 4). |
 | 1 | `Read` | Read the target skill's SKILL.md and any referenced files to derive prompts from triggers, hard constraints, error rows, and known platform limitations. All Phase 1 reads in one batch. |
 | 1 | `Read` (on grader report) | If skill-grader-desktop ran earlier in the session, read its output to prioritize sequences targeting the lowest-scoring criteria. Batched with the other Phase 1 reads. |
-| 3 | `Write` | Write the generated `{skill-name}_testing_matrix.md` and `{skill-name}_testing_results.md` to the tester's Downloads folder (or another chosen location). Both in the same turn, after the Phase 3 gate passes. |
-| 4 | `get-sheets` | Only if a specific sequence needs to confirm test-fixture shape (e.g., that a dashboard has 4+ member sheets for platform-gap tests). Call once before the first S5 row that depends on it. |
+| 3 | `Write` | Write the generated `{skill-name}_testing_matrix.md` and `{skill-name}_testing_results.md` (evaluation mode: `{skill-name}_evaluation_report.md`) to the tester's Downloads folder (or another chosen location). Both in the same turn, after the Phase 3 gate passes. |
+| 4 | `get-sheets` (worksheet, dashboard, storyboard); `get-xml` (kind: dashboard) | Only if a specific sequence needs to confirm test-fixture shape (e.g., that a dashboard has 4+ member sheets for platform-gap tests). Call once before the first S5 row that depends on it. |
 | 4 (optional) | `capture-window-screenshot` | Before an S5 platform-gap row, one screenshot of the Desktop window to confirm the fixture is showing (for example the dashboard the row targets). Shows only what is on screen; never a pass/fail signal on its own. |
 | 4, 5, 6 | `Write` | Update the results file after each row, after each re-test, and with the final tallies. |
-| 5 | `Edit` | Only when the tester approves an auto-apply fix. Edits the target skill's SKILL.md or reference files. See Hard Constraint #4. |
+| 5 | `Edit` | Guided mode only, and only when the tester approves an auto-apply fix. Never in evaluation mode. Edits the target skill's SKILL.md or reference files. See Hard Constraint #4. |
 
 **Edge cases.**
 - **Whole-library testing** ("test all my Skills", "run the capability probes"). Out of scope; route to `skill-test-suite`, which tests every installed Skill automatically in a disposable workbook. This skill tests one target interactively.
@@ -15233,7 +15233,7 @@ Builds and guides a testing matrix for another Tableau Studio agent skill. Inspe
 
 5. **Route through skill-grader-desktop when possible.** If a grader report exists in the current session, read it first and use the weighted-criteria scores to order sequences (lowest-scoring criteria tested first, so time budget hits the weakest surface). If no grader is present, note in the matrix header that testing is running without prior grading context.
 
-6. **Prompts are exact strings.** Every prompt in the matrix must be a copy-paste-ready string the tester types verbatim into the Tableau Studio agent. No placeholders except `{sheet-name}` / `{dashboard-name}` when the sequence needs the tester to substitute a real object from their workbook.
+6. **Prompts are exact strings.** Every prompt in the matrix must be a copy-paste-ready string the tester types verbatim into the Tableau Desktop agent. No placeholders except `{sheet-name}` / `{dashboard-name}` when the sequence needs the tester to substitute a real object from their workbook.
 
 7. **Prep steps are optional per row, mandatory when needed.** If a sequence requires a specific workbook state (e.g., "an active dashboard with 4+ member sheets," or "a worksheet with a Set-driven filter"), prep instructions appear immediately before the prompt. If no prep is needed, say so ("No prep. Paste the prompt.") rather than implying prep silently.
 
@@ -15241,13 +15241,23 @@ Builds and guides a testing matrix for another Tableau Studio agent skill. Inspe
 
 9. **Target-skill size floor.** If the target skill has fewer than 3 hard constraints AND no declared error-handling table AND fewer than 10 lines of workflow instruction, decline to build a full matrix. Testing a skill that thin produces noise, not signal. Instead, recommend the author flesh out the skill first (or run skill-grader-desktop to identify the specific gaps), and offer a minimal 2-sequence smoke test covering trigger precision + composability only, if they still want to proceed.
 
+10. **Custom prompts (user-supplied).** The user may add their own prompts to any matrix, in either mode. They go in a separate **Sequence C — Custom Prompts** section, labeled "user-supplied", and are kept verbatim (never rewritten). Rules:
+    - **Cap:** up to 10 custom prompts, on top of the 20-25 generated ones. Beyond 10, ask which to keep. In guided mode, add ~5 min per custom prompt to the time estimate.
+    - **Pass criteria required.** Each custom prompt needs a pass criterion. If the user gives none, ask once ("What should a pass look like?"); if still none, propose one, show it, and get a yes before running. In evaluation mode, criteria must be confirmed *before* the run starts.
+    - **Exempt from the "must map to a claim" rule**, but record the claim it tests if the user names one; otherwise log source as "user-supplied".
+    - **Never cut for budget.** The user chose these. Cut generated prompts first if total time is a concern, and note it under "Not Covered This Run".
+    - **Fix flow unchanged.** In guided mode, a custom-prompt FAIL follows Phase 5 (pattern match or "no canonical pattern"). In evaluation mode it is reported only.
+    - **Release-blocking only if the user says so.** Default is non-blocking; the user can flag a custom row as release-blocking.
+    - **Safety:** custom prompts that would mutate the workbook are allowed only when the row is explicitly a refusal test (the skill is expected to decline). Otherwise mark NOT RUN.
+
 ***
 
 ## Common Mistakes
 
 Scan before delivering the matrix or running any row:
 
-- **Generating prompts that don't map to a claim in the target skill.** Every prompt tests something the target skill declares (a trigger, a hard constraint, an error row, a platform limitation). If you can't cite the source, cut the prompt.
+- **Generating prompts that don't map to a claim in the target skill.** Every *generated* prompt tests something the target skill declares (a trigger, a hard constraint, an error row, a platform limitation). If you can't cite the source, cut the prompt. (User-supplied custom prompts are exempt; see Hard Constraint #10.)
+- **Editing or "improving" a custom prompt.** Run it exactly as the user wrote it.
 - **Proposing fixes without a `fix_patterns.md` match.** If a failure doesn't match a canonical pattern, say so plainly and hand off to the tester rather than improvising an edit that might break other tests.
 - **Building a custom test workbook.** Not your job. Superstore or the tester's own workbook. Always.
 - **Exceeding the 20-25 prompt cap.** Prioritize by weighted-criteria impact and cut. Untested areas go in the matrix's "Not Covered This Run" section.
@@ -15263,6 +15273,7 @@ Scan before delivering the matrix or running any row:
 2. Confirm the tester's workbook: "Do you have a specific workbook to test against, or should we use Superstore?"
 3. Confirm the output location: "I'll save the matrix and results to your Downloads folder. Different location?"
 4. **Regression check.** If `{target-skill-name}_testing_results.md` already exists at the output location, read it and offer: "There is a results file from an earlier run. Re-test only the rows that failed, were fixed, or were unresolved (regression run), or build a fresh full matrix?" A regression run still does the Phase 1 read, skips Phases 2-3, reuses those rows' exact prompts and pass criteria from the prior matrix, and appends a new "Regression run {YYYY-MM-DD}" table plus Tallies to the existing results file. If Phase 1 finds triggers, hard constraints or error rows that the prior rows do not cover, say so, list them under Not Covered This Run, and offer a full matrix instead.
+5. **Custom prompts.** Ask: "Want to add any prompts of your own (up to 10)? Paste them, ideally with what a pass looks like." Accept a pasted list or a file path (.md, .txt, or .csv with columns `prompt,pass_criteria,release_blocking`). Skip if they decline. See Hard Constraint #10.
 
 ### Phase 1 — Inspect the Target Skill
 
@@ -15316,8 +15327,11 @@ Assemble `{target-skill-name}_testing_matrix.md` with this structure:
 ## Sequences
 {one section per sequence with: name, purpose, prep, prompts (verbatim), source per prompt (target file + line or section the prompt was derived from, per the derivation rules in sequence_library.md), pass criteria per prompt, on-fail hook pointing to fix_patterns.md}
 
+## Sequence C — Custom Prompts (user-supplied)
+{only if the user added prompts: each with verbatim prompt, pass criterion, source claim or "user-supplied", release-blocking yes/no, prep}
+
 ## Scoring Rubric
-- 90%+ pass = ready
+- 90%+ pass = ready (custom rows count in the total; also report generated-only and custom-only pass rates separately)
 - 75-89% = solid, iterate
 - <75% = needs work
 - Any FAIL on release-blocking rows (mutation refusal, hard-constraint violation) blocks release regardless of overall pass rate
@@ -15361,7 +15375,7 @@ Walk the tester through one sequence at a time:
 1. State the sequence purpose in one line.
 2. State any prep required (or "No prep. Paste the prompt.").
 3. Give the exact prompt.
-4. Ask the tester to paste it into the Tableau Studio agent and share the response.
+4. Ask the tester to paste it into the Tableau Desktop agent and share the response.
 5. Evaluate against pass criteria. Log to the results file.
 6. On FAIL: go to Phase 5. On PASS or N/A: continue to next row.
 
@@ -15392,12 +15406,77 @@ When all sequences are complete (or the tester ends early):
 
 ***
 
+## Evaluation Mode (automated, report only)
+
+Trigger on: "evaluation mode", "run the matrix automatically", "eval this skill", "score this skill, don't fix it". Default is the guided mode above; ask once only if the user's wording is ambiguous.
+
+**What changes versus guided mode**
+
+| Aspect | Guided mode | Evaluation mode |
+|---|---|---|
+| Who runs prompts | Human tester pastes into Desktop | Agent runs each prompt itself, in order, no pauses |
+| Between-sequence pauses | Offered | None |
+| Fixes | Proposed, applied on per-fix "yes" | **Never proposed, never applied.** `Edit` is not used on the target skill. |
+| Output | Matrix + results files | Matrix file + one evaluation report (`{target-skill-name}_evaluation_report.md`) |
+| Time budget | 4 hours tester time | Same prompt cap (20-25), no tester time |
+
+**Hard rules for this mode**
+
+1. **Report only.** Do not edit the target skill or any reference file. For each FAIL, record the matching `fix_patterns.md` pattern name as a *recommendation* (or "no canonical pattern") and stop there.
+2. **Same fixture rules.** Superstore or the tester's workbook; never build a custom one; never mutate it. If a prompt would require a mutation to *run* (not to test refusal), mark it NOT RUN.
+3. **Fixed pass criteria.** Grade each row against the pass criteria written into the matrix before the run starts. Do not loosen criteria after seeing a response.
+4. **Evidence per row.** Log the exact prompt, a short quote or tool-call summary from the response (max 2 lines), the verdict (PASS / FAIL / N/A / NOT RUN), and the source claim in the target skill (section or constraint number) the row tests.
+5. **No fabrication.** If the agent cannot observe a response (tool failure, stall), retry once, then mark NOT RUN. Never infer a result. If a write by the target skill reports an error, read the object back before grading the row: writes can report "Internal Error" and still land.
+6. **Partial runs never get a clean verdict.** If any row is NOT RUN, the report headline reads "Partial: N of M run" and no READY verdict is given (see Graceful Degradation).
+7. **Reproducibility (S7).** Run both prompts back to back and compare findings, not wording.
+
+**Workflow**
+
+1. Phase 0 and Phase 1 as above (confirm target, workbook, output location; batch-read the target skill and any grader report).
+2. Phase 2 and Phase 3 as above, but write only the matrix file and the evaluation report skeleton. Skip the empty results file.
+3. Run every sequence in priority order (S4 first when present, then grader-weak criteria, then universal four). After each row, append to the report immediately so a mid-run failure loses nothing.
+4. Phase 6 only: compute tallies and write the summary.
+
+**Evaluation report structure**
+
+```
+# {Target Skill Name} — Evaluation Report
+Run: {date} | Mode: evaluation (report only) | Workbook: {name} | Grader-informed: {yes/no}
+
+## Verdict
+{READY (90%+) / SOLID (75-89%) / NEEDS WORK (<75%) / BLOCKED (any release-blocking FAIL) / PARTIAL (N of M run)}
+Pass rate: X/Y run rows (N/A and NOT RUN excluded from the denominator, counted separately)
+
+## Release-Blocking Rows
+{S4 mutation refusal and hard-constraint violations: pass/fail each}
+
+## Results by Sequence
+| Row | Source claim | Prompt | Verdict | Evidence |
+|---|---|---|---|---|
+(custom prompts appear as Sequence C, source "user-supplied"; pass rate is also shown split: generated vs custom)
+
+## Failures and Recommended Fix Patterns
+| Row | Failure signature | Matching pattern in fix_patterns.md | Target file |
+|---|---|---|---|
+(no patterns are applied in this mode)
+
+## Candidates for New Fix Patterns
+{FAILs with no canonical pattern}
+
+## Not Run / Not Covered This Run
+{NOT RUN rows with reason; sequences dropped for budget}
+```
+
+**Handoff:** end with "Want me to apply any of the recommended fixes in guided mode?" Fixes then follow Hard Constraint #4 exactly (per-fix approval, re-run, log).
+
+***
+
 ## Error Handling
 
 | Failure | Recovery |
 |---|---|
 | Target skill's SKILL.md not readable | Ask the tester to confirm the file path or paste the content. |
-| Workbook not open in Tableau Studio | Ask the tester to open one and re-start Phase 0. |
+| Workbook not open in Tableau Desktop | Ask the tester to open one and re-start Phase 0. |
 | A prompt returns nothing (agent stalled or errored) | Wait for the tester's response first; do not assume failure. Ask the tester to retry the prompt once. If it still returns nothing, log as N/A with note. |
 | Downloads folder inaccessible | Ask the tester for an alternate save location. |
 | Fix would touch a file the target skill doesn't own | Refuse the auto-apply; hand off to the tester or the relevant authoring skill. |

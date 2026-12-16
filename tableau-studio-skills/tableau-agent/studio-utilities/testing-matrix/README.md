@@ -1,6 +1,6 @@
 # Testing Matrix
 
-Builds and guides a testing matrix for another Tableau Studio agent skill. Inspects the target skill's SKILL.md and references, derives 20-25 prompts across 5-8 sequences that exercise its triggers, hard constraints, error handling, and platform limitations, then walks you through each sequence step by step in Tableau Studio. On failure, proposes a specific fix, applies it to the target skill's files with your approval, and re-runs the failed prompt to confirm resolution.
+Builds and guides a testing matrix for another Tableau Desktop agent skill. Inspects the target skill's SKILL.md and references, derives 20-25 prompts across 5-8 sequences that exercise its triggers, hard constraints, error handling, and platform limitations, then walks you through each sequence step by step in Tableau Desktop. On failure, proposes a specific fix, applies it to the target skill's files with your approval, and re-runs the failed prompt to confirm resolution.
 
 **Example:** "Test my data-quality-review skill" produces `data-quality-review_testing_matrix.md` and an empty results file in your Downloads folder, walks you through 6 sequences (Trigger Precision, Domain Discipline, Error Handling, Composability, Platform-Gap Handling, Output-Format Discipline) with 22 exact-string prompts to paste into Desktop, logs pass/fail/N/A per row, proposes canonical fixes on failures, and hands off to skill-grader-desktop at the end so you can see the score movement.
 
@@ -8,13 +8,22 @@ Builds and guides a testing matrix for another Tableau Studio agent skill. Inspe
 
 ## What it does
 
-Turns a skill into an executable QA checklist. Skill-grader-desktop tells you what a skill claims about its own behavior; this skill tests whether the claims hold up when a human paste-tester runs real prompts inside Tableau Studio.
+Turns a skill into an executable QA checklist. Skill-grader-desktop tells you what a skill claims about its own behavior; this skill tests whether the claims hold up when a human paste-tester runs real prompts inside Tableau Desktop.
 
 Every prompt in the matrix maps to something the target skill actually declares — a trigger phrase, a hard constraint, an error handling row, a platform limitation. If a prompt can't be traced back to a claim in the skill file, it gets cut. No fabricated tests.
 
 When a test row fails, Testing Matrix matches the failure against `skill-expertise/fix_patterns.md`, shows you the specific before/after snippet, cites the file and line range, and waits for your explicit "yes" or "apply" per fix. Never batch-applies. Never applies silently. After the fix lands, the failed prompt gets re-run and the result logged.
 
 Capped at 20-25 prompts across 5-8 sequences, 4-hour total tester budget. If the target skill has more surface area than fits, priority comes from the skill-grader-desktop report (lowest-scoring criteria first) or, if no grader ran, from the target skill's own hard-constraint ordering. Untested areas get named in a "Not Covered This Run" section.
+
+## Modes
+
+- **Guided (default):** you paste each prompt into Desktop; failures get a proposed fix, applied only with your per-fix "yes".
+- **Evaluation (automated, report only):** say "evaluation mode" or "eval this skill". The agent runs every prompt itself, grades against pass criteria fixed up front, and writes `{target-skill-name}_evaluation_report.md` with a verdict, per-row evidence, and recommended fix patterns. It never edits the target skill. Rows that can't be observed are marked NOT RUN, and any NOT RUN row makes the verdict PARTIAL.
+
+## Adding your own prompts (both modes)
+
+When you start, Testing Matrix asks if you want to add prompts of your own. Paste up to 10, or point to a `.md`/`.txt`/`.csv` file (`prompt,pass_criteria,release_blocking`). They run verbatim as **Sequence C**, on top of the generated 20-25, and are never cut for budget. Each needs a pass criterion (it asks if you don't give one). Custom rows count toward the pass rate, which is also reported split between generated and custom. They aren't release-blocking unless you say so.
 
 ## When to use it
 
@@ -45,9 +54,9 @@ Capped at 20-25 prompts across 5-8 sequences, 4-hour total tester budget. If the
 ## What you'll need
 
 - The target skill's SKILL.md accessible (either as a folder path or pasted directly)
-- Tableau Studio with the agent active
+- Tableau Desktop with the agent active
 - A workbook to test against — Superstore by default, or one you already own. Testing Matrix asks which before Phase 0 begins. Run the matrix in a copy you will close without saving: skills that author calcs or parameters create them for real, and tools cannot delete them.
-- The MCP tools Testing Matrix uses: `Read`, `Write`, `Edit`, and occasionally `get-sheets` for fixture-shape verification (plus an optional `capture-window-screenshot` before platform-gap rows)
+- The MCP tools Testing Matrix uses: `Read`, `Write`, `Edit`, and occasionally `get-sheets` (plus `get-xml` for a dashboard) for fixture-shape verification, and an optional `capture-window-screenshot` before platform-gap rows
 - A Downloads folder (or a location you specify) writable for the two output files
 - Ideally, a skill-grader-desktop report from earlier in the session. If present, Testing Matrix orders sequences by weighted-criteria score (lowest first) so the time budget hits the weakest surface.
 
@@ -81,9 +90,9 @@ Sequences (6 total, 22 prompts)
      scratch-sheet deletion failure, output path unwritable.
 
   4. Platform-Gap Handling (3 prompts)
-     Tests: hard-stop on parameter-referencing calc datasources,
-     Sets/Hierarchies not scanned caveat, dashboard-bound sheet
-     XML gap for calc formula fallback.
+     Tests: Sets/Hierarchies not scanned caveat, parameters not
+     found by the field resolver (read from the Parameters
+     datasource), data app sheet fields missing from usage.
 
   5. Output-Format Discipline (4 prompts)
      Tests: .md vs .txt format ask (no silent default), calc
@@ -108,7 +117,7 @@ Then walks you through each sequence: exact prompts, prep steps, pass criteria, 
 
 - **Two files in your Downloads folder** (or wherever you specify): `{target-skill-name}_testing_matrix.md` (the plan) and `{target-skill-name}_testing_results.md` (a row-tracking table you fill in as you go).
 - **5-8 sequences drawn from the universal library:** Trigger Precision, Domain Discipline, Error Handling, Composability are always in scope. Read-Only Mutation Refusal, Platform-Gap Handling, Output-Format Discipline, and Reproducibility are conditional on whether the target skill declares them.
-- **20-25 exact-string prompts** you paste verbatim into Tableau Studio. Only `{sheet-name}` and `{dashboard-name}` placeholders when you need to substitute a real object from your workbook.
+- **20-25 exact-string prompts** you paste verbatim into Tableau Desktop. Only `{sheet-name}` and `{dashboard-name}` placeholders when you need to substitute a real object from your workbook.
 - **Prep instructions** immediately before every prompt that needs specific workbook state. When no prep is needed, it says "No prep. Paste the prompt" rather than implying prep silently.
 - **Grader-informed priority ordering** when a skill-grader-desktop report exists in the session. Lowest-scoring criteria tested first, so your time budget hits the weakest surface.
 - **Environment-dependent rows labeled up front.** Platform-reliability gaps, workbook-specific fixtures, and Tableau version behaviors that may not fire in every environment are marked "may not observe; N/A is a valid outcome" so you don't chase phantom fails.
@@ -140,4 +149,4 @@ Then walks you through each sequence: exact prompts, prep steps, pass criteria, 
 
 ## Support
 
-File issues in the same channel you use for other Tableau Studio skill feedback. Include the target skill name, the sequence that surfaced the issue, the failing prompt, and the fix pattern (if any) Testing Matrix proposed.
+File issues in the same channel you use for other Tableau Desktop skill feedback. Include the target skill name, the sequence that surfaced the issue, the failing prompt, and the fix pattern (if any) Testing Matrix proposed.
