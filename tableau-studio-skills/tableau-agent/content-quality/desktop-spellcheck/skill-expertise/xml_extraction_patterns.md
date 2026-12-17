@@ -1,6 +1,6 @@
 # XML Extraction Patterns
 
-Where each text category lives in a Tableau `.twb` or `.twbx` file. The same locations apply to the whole-workbook `get-xml` (`kind: none`) read (the SKILL.md Step 3 default), to per-sheet reads, and to disk parsing when Tier 1 fails.
+Where each text category lives in a Tableau `.twb` or `.twbx` file. The same locations apply to the whole-workbook `get-xml` (no `kind`) read (the SKILL.md Step 3 default), to per-sheet reads, and to disk parsing when Tier 1 fails.
 
 ## File structure primer
 

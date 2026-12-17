@@ -46,7 +46,7 @@ Translates a single calc expression from SQL, Excel, or Power BI DAX into a work
 - Data source connection setup or ETL
 - Query performance tuning on the source system
 - Parameter creation (out of scope; source parameter references become a handoff to the built-in authoring skill (`tableau-desktop-authoring`) or manual instructions)
-- Set or hierarchy creation — sets have no `column_ref` any tool can resolve (invisible to `list-available-fields`, `resolve-field`, and shelf placement regardless of creation method), so this is unresolvable through current tools. If a translation request also asks for a Top-N Set, propose a `RANK()`-based table calc filter instead (see Common Mistakes) — and hand the Filters-shelf placement to Worksheet Builder, which places filters through the worksheet XML (table-calc filters weren't covered by the 2026-12-03 re-test, so it gives manual steps if the read-back fails)
+- Set or hierarchy creation — sets have no `columnRef` any tool can resolve (invisible to `list-available-fields`, `resolve-field`, and shelf placement regardless of creation method), so this is unresolvable through current tools. If a translation request also asks for a Top-N Set, propose a `RANK()`-based table calc filter instead (see Common Mistakes) — and hand the Filters-shelf placement to Worksheet Builder, which places filters through the worksheet XML (table-calc filters weren't covered by the 2026-12-03 re-test, so it gives manual steps if the read-back fails)
 - Any mutation of the source SQL / Excel / DAX artifact
 - Deep performance optimization (defers to calc-optimizer)
 

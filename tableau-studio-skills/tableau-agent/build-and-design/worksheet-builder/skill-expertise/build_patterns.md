@@ -251,7 +251,7 @@ COLOR: [Measure] | SUM
 TEXT: [Measure] | SUM (highlight-table variant only — omit for a pure color-only heatmap)
 ```
 
-**Build steps (same path as the SKILL.md Phase 4 heatmap early exit):**
+**Build steps (manual path):**
 1. `add-worksheet` to create a blank sheet.
 2. `add-field`: dimension A → rows, dimension B → cols, measure → color, and (highlight-table variant only) the same measure → text.
 3. `get-xml` (`kind: worksheet`), set `<mark class="Square">` (plus the `mark-labels-show`/`mark-labels-cull` format attrs for the highlight-table variant), then `apply-worksheet` once.
