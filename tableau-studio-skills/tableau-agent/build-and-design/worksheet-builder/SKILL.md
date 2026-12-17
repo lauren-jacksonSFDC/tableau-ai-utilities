@@ -64,7 +64,7 @@ When the user picks a mode, store it in memory and use it for future sessions.
 | 6 | 5 | `author-calc` | Only for calcs not already in the datasource | Resolved fields; approval for helper/bin/v2 calcs; parameter verified |
 | 7 | 5 | `bind-template` (propose, then apply) | Primary path for named chart types | Calcs from step 6 exist |
 | 8 | 5 | `refine-worksheet` | Sorting, reference lines, colors after a template apply | Step 7 applied; native-field measures only (see Error Handling) |
-| 9 | 5 | `add-worksheet` → `add-field` / `remove-field` → `apply-worksheet` | Manual edits | A blank sheet from `add-worksheet` |
+| 9 | 5 | `add-worksheet` → `add-field` / `remove-field` → `apply-worksheet` | Heatmap/crosstab early exit and manual edits | A blank sheet from `add-worksheet` |
 | 10 | 5 | `add-worksheet` + `add-field`, or `build-worksheets-from-templates` + `apply-worksheet` | Manual fallback when no template fits or `bind-template` fails | Resolved fields |
 | 11 | 5 | `get-xml` (`kind: worksheet`) | After every build or apply, and before any XML edit | The built sheet |
 | 12 | 5 | `get-summary-data` | One spot check, then the Question-answered check | Step 11 read-back matches the spec |
@@ -147,9 +147,11 @@ If audience is known, apply audience overrides (executive suppresses scatter/box
 
 ### Phase 4: Build the Specification
 
+**Heatmap/crosstab early exit — skip bind-template entirely:** If the ask is a heatmap or crosstab (two dimensions + a measure on color), do not call `bind-template`. Go straight to the manual path: `add-worksheet` to create a blank sheet, then `add-field` (dimension → rows, dimension → cols, measure → color, optionally the same measure → text for labels), then `apply-worksheet`. Confirmed 2026-08-06: the template-first sequence below cost 3 failed attempts on a plain Category x Region heatmap before landing here.
+
 **Primary build path: `bind-template`**
 
-For standard chart types, use `bind-template` as the first-choice construction method:
+For standard chart types (not heatmaps — see above), use `bind-template` as the first-choice construction method:
 1. Call `bind-template` with the chart type and field assignments (propose step)
 2. Review the proposed worksheet structure
 3. Apply the template (apply step)

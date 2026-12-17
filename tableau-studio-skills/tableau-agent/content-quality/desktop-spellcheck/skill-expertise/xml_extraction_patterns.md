@@ -71,7 +71,7 @@ When Tier 1 fails, you can predict this list up front and go straight to Tier 2 
 ## Two-tier decision logic
 
 ```
-Default: try get-xml(kind=none) once (whole workbook).
+Default: try get-xml() once (whole workbook).
   If it succeeds: extract every category from it; skip the per-sheet loop below.
   If it fails, times out or is truncated: run the per-sheet loop below.
 
@@ -91,7 +91,7 @@ For each dashboard D in inventory:
     Add D to "needs disk fallback" list
 
 If "needs disk fallback" list is non-empty:
-  If get-xml(kind=none) was not tried yet: try it once and take those entries from it.
+  If get-xml() was not tried yet: try it once and take those entries from it.
   If still non-empty: ask user for .twb or .twbx file path (once).
   If provided: unzip if needed, parse XML directly for all entries in the list.
   If not provided: mark all entries as "Not Scanned" in the report.
