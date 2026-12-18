@@ -86,7 +86,7 @@ Author one new Tableau calculated field per run from a natural-language ask. Sin
 | User asks for a fresh parameter to be created for the calc, or the ask references a parameter that doesn't exist | Out of scope here (HC#6). Route to the built-in authoring skill (`tableau-desktop-authoring`) or give the manual Desktop steps, then re-invoke. |
 | Ambiguous calc type (could be row-level or aggregate) | Ask exactly one clarifier: "Should this aggregate across rows (SUM/AVG) or compute per row?" Never assume. |
 | Sample size below 1,000 rows for verification | Report verification result but flag as "unverified: sample size below reliable threshold (1,000 rows)." Severity does not downgrade. |
-| Data source has parameter-referencing calcs already (Data Scribe corruption risk) | Skip `bind-template`/`apply-worksheet` verification; use existing scratch worksheet if one exists. Never mutate a workbook with parameter-referencing calcs via shelf-mutating tools. |
+| Data source has parameter-referencing calcs already (Data Scribe corruption risk) | Skip `add-worksheet`/`add-field` verification; use existing scratch worksheet if one exists. Never mutate a workbook with parameter-referencing calcs via shelf-mutating tools. |
 | Fresh-parameter resolution failure (author-calc can't resolve a param by bare name) | Retry once after asking user to refresh the Data pane in Desktop. If still failing, refuse with manual calc-creation instructions (platform gap). |
 | Very wide data source (>100 fields) | Batch `list-available-fields` in groups of ~10 with inline progress notes. Reuse Phase 1 inventory across chained invocations in the same session rather than re-batching per call. |
 | Multi-table data source (relationships or cross-join scenarios) | Confirm which logical table the calc will reference before authoring. If the calc spans two related tables, verify cardinality context in the handoff notes (the calc's grain matters at query time). |
@@ -541,7 +541,7 @@ One table for edge cases and errors (merged from the former Edge-Case Boundaries
 | Published or read-only data source | Calcs defined in a published data source cannot be edited from this workbook, so overwrite is never offered for them. The `[original name] Fixed` calc is added to this workbook only and does not change the published source; say so in the Phase 3 proposal and give the manual path for a source-wide fix (edit the calc in the published data source and republish). If `author-calc` fails on this source, stop and give the manual steps. |
 | Very wide data source (>100 fields) | Batch `list-available-fields` in groups of ~10 with inline progress notes. Reuse Phase 1 inventory across chained invocations in the same session. |
 | Sample size below 1,000 underlying rows for verification | Report verification result but flag as unverified: sample size below reliable threshold (1,000 rows). Severity does not downgrade. |
-| Data source has parameter-referencing calcs already (Data Scribe corruption risk) | Skip `bind-template`/`apply-worksheet` verification; use existing scratch worksheet if one exists. Never mutate a workbook with parameter-referencing calcs via shelf-mutating tools. Verification path: the "Parameter-referencing data source" step in Phase 5. |
+| Data source has parameter-referencing calcs already (Data Scribe corruption risk) | Skip `add-worksheet`/`add-field` verification; use existing scratch worksheet if one exists. Never mutate a workbook with parameter-referencing calcs via shelf-mutating tools. Verification path: the "Parameter-referencing data source" step in Phase 5. |
 | `[original name] Fixed` already exists (from an earlier run) | Use `[original name] Fixed 2`, then `Fixed 3`, and so on; show the chosen name in the Phase 3 proposal. Never overwrite the earlier Fixed calc. |
 | A modal dialog in Desktop blocks tool calls | Ask the user to dismiss the dialog, then retry the blocked call once. If `author-calc` was in flight, first check with `list-available-fields` whether the calc landed, so a second copy is not created. |
 | Fresh-parameter resolution fails at `author-calc` time | Retry once after Data pane refresh. If still failing, refuse with manual fix instructions. |
@@ -1803,7 +1803,7 @@ Translates a single calc expression from SQL, Excel, or Power BI DAX into a work
 
 1. **Verification is mandatory.** Every translated calc is verified via get-summary-data on a scratch worksheet. If verification is impossible (data source disconnected, sheet creation blocked, cloud timeout), state "Unable to verify" explicitly and refuse to declare the translation complete.
 
-2. **Parameter-safe write path.** If the target data source contains any parameter-referencing calc (detected by scanning existing calc formulas for `[Parameters].` references), do not invoke `apply-worksheet` or `bind-template` with `autoApply`. The corruption is silent and undetectable via formula readback. Use `add-worksheet` plus `add-field` only.
+2. **Parameter-safe write path.** If the target data source contains any parameter-referencing calc (detected by scanning existing calc formulas for `[Parameters].` references), do not invoke `apply-worksheet` with a `templatePlan` or `bind-template` with `autoApply`. The corruption is silent and undetectable via formula readback. Use `add-worksheet` plus `add-field` only, then `apply-worksheet` on the staged `worksheetFile`.
 
 3. **Bare parameter names.** When a translation includes a parameter reference, the Tableau formula uses the bare parameter name, never `[Parameters].[X]`. Double-qualification breaks author-calc silently.
 
@@ -3039,7 +3039,7 @@ Skill: Natural-language explanation of a specific calc is `calc-explainer`s scop
 
 ## MCP Skill Mapping
 
-Desktop-native. No MCP dependency. Uses standard Desktop tools (`get-sheets`, `get-datasources`, `list-available-fields`, `resolve-field`, `get-xml` (`kind: worksheet`, `kind: dashboard`, or no kind for the whole workbook), `get-workbook-extensions`).
+Desktop-native. No MCP dependency. Uses standard Desktop tools (`get-sheets`, `get-datasources`, `list-available-fields`, `resolve-field`, `get-xml` (`kind: worksheet`, `kind: dashboard`, or no `kind` for the whole workbook), `get-workbook-extensions`).
 
 ## Graceful Degradation
 
